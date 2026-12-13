@@ -223,7 +223,7 @@ install(
 )
 
 install(
-    TARGETS soft_body_xpbd soft_body_xpbd_adapter
+    TARGETS soft_body_xpbd soft_body_xpbd_adapter soft_body_xpbd_params
     EXPORT soft_body_core_targets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

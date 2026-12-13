@@ -8,13 +8,15 @@
 namespace soft_body {
 
 void XPBDSolver::predict_positions(double dt) {
+    const Vec3 gravity_dt = gravity * dt;
+
     for (auto& p : particles) {
         p.previous_position = p.position;
 
         if (p.inverse_mass == 0.0)
             continue;
 
-        p.velocity = p.velocity + gravity * dt;
+        p.velocity = p.velocity + gravity_dt;
         p.position = p.position + p.velocity * dt;
     }
 }
@@ -72,6 +74,8 @@ void XPBDSolver::solve_distance_constraints(double dt) {
 
 void XPBDSolver::solve_volume_constraints(double dt) {
     constexpr double epsilon = 1e-12;
+    constexpr double inv_six = 1.0 / 6.0;
+    const double inv_dt2 = 1.0 / (dt * dt);
 
     for (auto& c : volume_constraints) {
         if (c.particle_a >= particles.size() ||
@@ -90,12 +94,14 @@ void XPBDSolver::solve_volume_constraints(double dt) {
         Vec3 e2 = p2.position - p0.position;
         Vec3 e3 = p3.position - p0.position;
 
-        double volume = e1.dot(e2.cross(e3)) / 6.0;
+        const Vec3 cross23 = e2.cross(e3);
+
+        double volume = e1.dot(cross23) * inv_six;
         double C = volume - c.rest_volume;
 
-        Vec3 g1 = e2.cross(e3) / 6.0;
-        Vec3 g2 = e3.cross(e1) / 6.0;
-        Vec3 g3 = e1.cross(e2) / 6.0;
+        Vec3 g1 = cross23 * inv_six;
+        Vec3 g2 = e3.cross(e1) * inv_six;
+        Vec3 g3 = e1.cross(e2) * inv_six;
         Vec3 g0 = (g1 + g2 + g3) * (-1.0);
 
         double w0 = p0.inverse_mass;
@@ -109,7 +115,7 @@ void XPBDSolver::solve_volume_constraints(double dt) {
             w2 * g2.dot(g2) +
             w3 * g3.dot(g3);
 
-        double alpha = c.compliance / (dt * dt);
+        double alpha = c.compliance * inv_dt2;
         double denominator = sum + alpha;
 
         if (denominator < epsilon)
@@ -129,6 +135,9 @@ void XPBDSolver::solve_volume_constraints(double dt) {
 
 void XPBDSolver::solve_surface_volume_constraints(double dt) {
     constexpr double epsilon = 1e-12;
+    constexpr double inv_six = 1.0 / 6.0;
+    const double inv_dt = 1.0 / dt;
+    const double inv_dt2 = 1.0 / (dt * dt);
 
     for (auto& constraint : surface_volume_constraints) {
         if (constraint.triangle_indices.size() % 3 != 0)
@@ -150,25 +159,32 @@ void XPBDSolver::solve_surface_volume_constraints(double dt) {
             const Vec3& a = particles[ia].position;
             const Vec3& b = particles[ib].position;
             const Vec3& c = particles[ic].position;
-            volume += a.dot(b.cross(c)) / 6.0;
-            gradients[ia] = gradients[ia] + b.cross(c) / 6.0;
-            gradients[ib] = gradients[ib] + c.cross(a) / 6.0;
-            gradients[ic] = gradients[ic] + a.cross(b) / 6.0;
+            const Vec3 cross_bc = b.cross(c);
+
+            volume += a.dot(cross_bc) * inv_six;
+            gradients[ia] = gradients[ia] + cross_bc * inv_six;
+            gradients[ib] = gradients[ib] + c.cross(a) * inv_six;
+            gradients[ic] = gradients[ic] + a.cross(b) * inv_six;
         }
 
         const double C = volume - constraint.rest_scale * constraint.rest_volume;
+
+        const double alpha = constraint.compliance * inv_dt2;
+        const double gamma = constraint.compliance * constraint.damping * inv_dt;
+
         double weighted_gradient_length_squared = 0.0;
         double rate = 0.0; // grad C . (x - x_prev)
         for (std::size_t i = 0; i < particles.size(); ++i) {
             const double inverse_mass = particles[i].inverse_mass;
             weighted_gradient_length_squared +=
                 inverse_mass * gradients[i].dot(gradients[i]);
-            rate += gradients[i].dot(particles[i].position - particles[i].previous_position);
+
+            if (gamma != 0.0) {
+                rate += gradients[i].dot(
+                    particles[i].position - particles[i].previous_position);
+            }
         }
 
-        const double alpha = constraint.compliance / (dt * dt);
-        // Macklin et al. 2016 constraint damping (see solve_distance_constraints).
-        const double gamma = constraint.compliance * constraint.damping / dt;
         const double denominator = (1.0 + gamma) * weighted_gradient_length_squared + alpha;
         if (denominator < epsilon)
             continue;
@@ -187,14 +203,14 @@ void XPBDSolver::solve_surface_volume_constraints(double dt) {
 
 
 void XPBDSolver::update_velocities(double dt) {
+    const double inv_dt = 1.0 / dt;
     for (auto& p : particles) {
         if (p.inverse_mass == 0.0) {
             p.velocity = {0.0, 0.0, 0.0};
             continue;
         }
 
-        p.velocity =
-            (p.position - p.previous_position) / dt;
+        p.velocity = (p.position - p.previous_position) * inv_dt;
     }
 }
 
