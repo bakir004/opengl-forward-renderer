@@ -1,0 +1,7 @@
+{
+    "cmake.sourceDirectory": "${workspaceFolder}/renderer",
+    "cmake.buildDirectory": "${workspaceFolder}/build/renderer",
+    "cmake.configureArgs": [
+        "-DBUILD_SHARED_LIBS=OFF"
+    ]
+}

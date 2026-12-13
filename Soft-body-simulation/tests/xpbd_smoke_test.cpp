@@ -17,7 +17,7 @@ void check(bool condition, const char* message) {
 void test_gravity() {
     XPBDSolver solver;
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 10.0, 0.0},
         {0.0, 10.0, 0.0},
         {0.0, 0.0, 0.0},
@@ -40,14 +40,14 @@ void test_distance_constraint() {
     XPBDSolver solver;
     solver.gravity = {0.0, 0.0, 0.0};
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
         1.0
     });
 
-    solver.particles.push_back({
+    solver.add_particle({
         {2.0, 0.0, 0.0},
         {2.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
@@ -73,7 +73,7 @@ void test_distance_constraint() {
 void test_fixed_particle() {
     XPBDSolver solver;
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 5.0, 0.0},
         {0.0, 5.0, 0.0},
         {0.0, 0.0, 0.0},
@@ -92,7 +92,7 @@ void test_fixed_particle() {
 void test_numerical_stability() {
     XPBDSolver solver;
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 10.0, 0.0},
         {0.0, 10.0, 0.0},
         {0.0, 0.0, 0.0},
@@ -103,13 +103,14 @@ void test_numerical_stability() {
         solver.step(0.01);
 
         const auto& p = solver.particles[0];
+        const auto& velocity = solver.velocities[0];
 
         check(std::isfinite(p.position.x) &&
               std::isfinite(p.position.y) &&
               std::isfinite(p.position.z) &&
-              std::isfinite(p.velocity.x) &&
-              std::isfinite(p.velocity.y) &&
-              std::isfinite(p.velocity.z),
+              std::isfinite(velocity.x) &&
+              std::isfinite(velocity.y) &&
+              std::isfinite(velocity.z),
               "Numerical stability failed");
     }
 
@@ -121,28 +122,28 @@ void test_volume_constraint() {
     XPBDSolver solver;
     solver.gravity = {0.0, 0.0, 0.0};
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
         0.0
     });
 
-    solver.particles.push_back({
+    solver.add_particle({
         {1.0, 0.0, 0.0},
         {1.0, 0.0, 0.0},
         {0.0, 0.0, 0.0},
         0.0
     });
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 1.0, 0.0},
         {0.0, 1.0, 0.0},
         {0.0, 0.0, 0.0},
         0.0
     });
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0.0, 0.0, 2.0},
         {0.0, 0.0, 2.0},
         {0.0, 0.0, 0.0},
@@ -178,12 +179,12 @@ void test_combined_constraints() {
     solver.solver_iterations = 50;
 
     // Tri fiksirane cestice i jedan pomjeren vrh.
-    solver.particles = {
+    solver.set_particles({
         {{0,0,0}, {0,0,0}, {0,0,0}, 0.0},
         {{1,0,0}, {1,0,0}, {0,0,0}, 0.0},
         {{0,1,0}, {0,1,0}, {0,0,0}, 0.0},
         {{0,0,1.5}, {0,0,1.5}, {0,0,0}, 1.0}
-    };
+    });
 
     const double sqrt2 = std::sqrt(2.0);
 
@@ -233,8 +234,8 @@ void test_compliance() {
     Particle a{{0,0,0},{0,0,0},{0,0,0},1.0};
     Particle b{{2,0,0},{2,0,0},{0,0,0},1.0};
 
-    rigid.particles = {a,b};
-    soft.particles = {a,b};
+    rigid.set_particles({a,b});
+    soft.set_particles({a,b});
 
     rigid.distance_constraints.push_back({
         0,1,1.0,0.0,0.0
@@ -268,10 +269,10 @@ void test_center_of_mass() {
     XPBDSolver solver;
     solver.gravity = {0,0,0};
 
-    solver.particles = {
+    solver.set_particles({
         {{0,0,0},{0,0,0},{0,0,0},1.0},
         {{2,0,0},{2,0,0},{0,0,0},1.0}
-    };
+    });
 
     double before =
         (solver.particles[0].position.x +
@@ -297,10 +298,10 @@ void test_multiple_steps() {
     XPBDSolver solver;
     solver.gravity = {0,0,0};
 
-    solver.particles = {
+    solver.set_particles({
         {{0,0,0},{0,0,0},{0,0,0},0.0},
         {{2,0,0},{2,0,0},{0,0,0},1.0}
-    };
+    });
 
     solver.distance_constraints.push_back({
         0,1,1.0,0.0,0.0
@@ -310,13 +311,14 @@ void test_multiple_steps() {
         solver.step(0.01);
 
         const auto& p = solver.particles[1];
+        const auto& velocity = solver.velocities[1];
 
         check(std::isfinite(p.position.x) &&
               std::isfinite(p.position.y) &&
               std::isfinite(p.position.z) &&
-              std::isfinite(p.velocity.x) &&
-              std::isfinite(p.velocity.y) &&
-              std::isfinite(p.velocity.z),
+              std::isfinite(velocity.x) &&
+              std::isfinite(velocity.y) &&
+              std::isfinite(velocity.z),
               "Multiple steps produced invalid values");
     }
 
@@ -328,6 +330,45 @@ void test_multiple_steps() {
           "Constraint drift over multiple steps");
 
     std::cout << "[PASS] Multiple simulation steps\n";
+}
+
+void test_distance_constraint_coloring() {
+    XPBDSolver solver;
+    solver.gravity = {0,0,0};
+    solver.set_particles({
+        {{0,0,0},{0,0,0},{0,0,0},1.0},
+        {{1,0,0},{1,0,0},{0,0,0},1.0},
+        {{2,0,0},{2,0,0},{0,0,0},1.0},
+        {{3,0,0},{3,0,0},{0,0,0},1.0}
+    });
+    solver.distance_constraints = {
+        {0,1,1.0,0.0,0.0},
+        {1,2,1.0,0.0,0.0},
+        {2,3,1.0,0.0,0.0}
+    };
+
+    solver.step(0.01);
+
+    const auto& constraints = solver.distance_constraints;
+    const auto& offsets = solver.distance_color_offsets();
+    check(offsets.size() == 3 && offsets[0] == 0 &&
+          offsets[1] == 2 && offsets[2] == 3,
+          "Distance constraints were not grouped into expected color slices");
+    for (std::size_t color = 0; color + 1 < offsets.size(); ++color) {
+        for (std::size_t i = offsets[color]; i < offsets[color + 1]; ++i) {
+            for (std::size_t j = i + 1; j < offsets[color + 1]; ++j) {
+                const auto& a = constraints[i];
+                const auto& b = constraints[j];
+                check(a.particle_a != b.particle_a &&
+                      a.particle_a != b.particle_b &&
+                      a.particle_b != b.particle_a &&
+                      a.particle_b != b.particle_b,
+                      "Constraints in a color slice share a particle");
+            }
+        }
+    }
+
+    std::cout << "[PASS] Distance constraint coloring\n";
 }
 
 void test_invalid_timestep() {
@@ -355,7 +396,7 @@ void test_invalid_particle_index() {
     XPBDSolver solver;
     solver.gravity = {0,0,0};
 
-    solver.particles.push_back({
+    solver.add_particle({
         {0,0,0},{0,0,0},{0,0,0},1.0
     });
 
@@ -381,10 +422,10 @@ void test_fixed_constraint_particles() {
     XPBDSolver solver;
     solver.gravity = {0,0,0};
 
-    solver.particles = {
+    solver.set_particles({
         {{0,0,0},{0,0,0},{0,0,0},0.0},
         {{2,0,0},{2,0,0},{0,0,0},1.0}
-    };
+    });
 
     solver.distance_constraints.push_back({
         0,1,1.0,0.0,0.0
@@ -419,11 +460,12 @@ int main() {
         test_compliance();
         test_center_of_mass();
         test_multiple_steps();
+        test_distance_constraint_coloring();
         test_invalid_timestep();
         test_invalid_particle_index();
         test_fixed_constraint_particles();
 
-        std::cout << "\nAll 12 tests passed!\n";
+        std::cout << "\nAll 13 tests passed!\n";
         return 0;
     }
     catch (const std::exception& e) {

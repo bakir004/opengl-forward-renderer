@@ -13,7 +13,21 @@ option(SOFT_BODY_BUILD_BENCHMARK "Build the benchmark executable" ON)
 option(SOFT_BODY_BUILD_TESTS "Build the test suite" ${BUILD_TESTING})
 option(SOFT_BODY_ENABLE_WARNINGS "Enable project compiler warnings" ON)
 option(SOFT_BODY_ENABLE_NATIVE_OPTIMIZATIONS
-       "Enable host-specific optimizations for local benchmark runs" OFF)
+       "Enable host-specific optimizations for local benchmark runs" ON)
+
+function(soft_body_apply_native_optimizations target_name)
+    if(SOFT_BODY_ENABLE_NATIVE_OPTIMIZATIONS)
+        if(MSVC)
+            target_compile_options(${target_name} PRIVATE /arch:AVX2)
+        elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(${target_name} PRIVATE
+                -march=native
+                -fno-math-errno
+                -ffp-contract=fast
+            )
+        endif()
+    endif()
+endfunction()
 
 add_library(soft_body_core STATIC
     src/soft_body_core.cpp
@@ -42,6 +56,7 @@ set_target_properties(soft_body_xpbd PROPERTIES
     CXX_EXTENSIONS OFF
     OUTPUT_NAME soft_body_xpbd
 )
+soft_body_apply_native_optimizations(soft_body_xpbd)
 
 
 
@@ -72,6 +87,7 @@ set_target_properties(soft_body_xpbd_adapter PROPERTIES
     CXX_EXTENSIONS OFF
     OUTPUT_NAME soft_body_xpbd_adapter
 )
+soft_body_apply_native_optimizations(soft_body_xpbd_adapter)
 
 if(WIN32)
     set_target_properties(soft_body_xpbd_adapter PROPERTIES
@@ -110,13 +126,7 @@ if(SOFT_BODY_ENABLE_WARNINGS)
     endif()
 endif()
 
-if(SOFT_BODY_ENABLE_NATIVE_OPTIMIZATIONS)
-    if(MSVC)
-        target_compile_options(soft_body_core PRIVATE /arch:AVX2)
-    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(soft_body_core PRIVATE -march=native)
-    endif()
-endif()
+soft_body_apply_native_optimizations(soft_body_core)
 
 
 if(SOFT_BODY_BUILD_BENCHMARK)
@@ -135,12 +145,16 @@ if(SOFT_BODY_BUILD_BENCHMARK)
         ${PROJECT_SOURCE_DIR}/include
     )
     target_link_libraries(soft_body_benchmark PRIVATE soft_body_xpbd_params)
+    target_compile_definitions(
+        soft_body_benchmark PRIVATE SOFT_BODY_BENCHMARK_PHASE_TIMINGS
+    )
 
     set_target_properties(
         soft_body_benchmark PROPERTIES
         CXX_EXTENSIONS OFF
         OUTPUT_NAME soft_body_benchmark
     )
+    soft_body_apply_native_optimizations(soft_body_benchmark)
 endif()
 
 
@@ -293,6 +307,7 @@ if(TARGET xpbd_adapter_test)
     target_include_directories(xpbd_collision_test PRIVATE ${PROJECT_SOURCE_DIR}/include)
     target_link_libraries(xpbd_collision_test PRIVATE soft_body_xpbd_params)
     target_compile_features(xpbd_collision_test PRIVATE cxx_std_20)
+    soft_body_apply_native_optimizations(xpbd_collision_test)
     add_test(NAME xpbd_collision_test COMMAND xpbd_collision_test)
 endif()
 

@@ -5,6 +5,8 @@
 
 namespace soft_body {
 
+// Full particle value used at construction boundaries; XPBDSolver stores its
+// hot and cold fields in separate arrays.
 struct Particle {
     // Trenutna pozicija cestice
     Vec3 position;

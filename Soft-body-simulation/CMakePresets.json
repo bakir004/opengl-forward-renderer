@@ -29,7 +29,8 @@
         "CMAKE_CXX_COMPILER": "g++",
         "BUILD_TESTING": "ON",
         "SOFT_BODY_BUILD_BENCHMARK": "ON",
-        "SOFT_BODY_BUILD_TESTS": "ON"
+        "SOFT_BODY_BUILD_TESTS": "ON",
+        "SOFT_BODY_ENABLE_NATIVE_OPTIMIZATIONS": "ON"
       }
     }
   ],

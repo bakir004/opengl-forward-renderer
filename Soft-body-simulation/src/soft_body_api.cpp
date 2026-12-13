@@ -67,7 +67,7 @@ int soft_body_add_particle(
     }
 
     try {
-        auto& particles = body->solver.particles;
+        const auto& particles = body->solver.particles;
 
         if (particles.size() >=
             static_cast<std::size_t>(
@@ -84,7 +84,7 @@ int soft_body_add_particle(
         particle.velocity = {0.0, 0.0, 0.0};
         particle.inverse_mass = inverse_mass;
 
-        particles.push_back(particle);
+        body->solver.add_particle(particle);
 
         return index;
     }
@@ -112,8 +112,8 @@ int soft_body_add_distance_constraint(
 
     try {
         body->solver.distance_constraints.push_back({
-            static_cast<std::size_t>(particle_a),
-            static_cast<std::size_t>(particle_b),
+            static_cast<std::uint32_t>(particle_a),
+            static_cast<std::uint32_t>(particle_b),
             rest_length,
             compliance,
             0.0
@@ -154,10 +154,10 @@ int soft_body_add_volume_constraint(
 
     try {
         body->solver.volume_constraints.push_back({
-            static_cast<std::size_t>(particle_a),
-            static_cast<std::size_t>(particle_b),
-            static_cast<std::size_t>(particle_c),
-            static_cast<std::size_t>(particle_d),
+            static_cast<std::uint32_t>(particle_a),
+            static_cast<std::uint32_t>(particle_b),
+            static_cast<std::uint32_t>(particle_c),
+            static_cast<std::uint32_t>(particle_d),
             rest_volume,
             compliance,
             0.0

@@ -1,5 +1,6 @@
 
 #include "physics/SoftBodyAdapter.h"
+#include "benchmark_phase_timings.hpp"
 
 #include <chrono>
 #include <cmath>
@@ -22,6 +23,7 @@ struct Result {
     double total_ms = 0.0;
     double average_ms = 0.0;
     double steps_per_second = 0.0;
+    soft_body::benchmark::PhaseTimings phase_timings{};
 };
 
 Result run_benchmark(
@@ -88,6 +90,10 @@ Result run_benchmark(
         }
     }
 
+    const bool profile_phases = shape == "sphere" && resolution == 16;
+    if (profile_phases)
+        soft_body::benchmark::enable_phase_timings(world, true);
+
     const auto start = std::chrono::steady_clock::now();
 
     for (int i = 0; i < measured_steps; ++i) {
@@ -98,6 +104,16 @@ Result run_benchmark(
     }
 
     const auto end = std::chrono::steady_clock::now();
+
+    if (profile_phases) {
+        result.phase_timings = soft_body::benchmark::get_phase_timings(world);
+        result.phase_timings.prediction_ms /= measured_steps;
+        result.phase_timings.contacts_ms /= measured_steps;
+        result.phase_timings.distance_constraints_ms /= measured_steps;
+        result.phase_timings.surface_volume_constraints_ms /= measured_steps;
+        result.phase_timings.velocity_update_ms /= measured_steps;
+        soft_body::benchmark::enable_phase_timings(world, false);
+    }
 
     result.total_ms =
         std::chrono::duration<double, std::milli>(
@@ -158,6 +174,17 @@ int main() {
                     << std::fixed << std::setprecision(4)
                     << result.average_ms
                     << " ms/step\n";
+                if (shape == "sphere" && resolution == 16) {
+                    std::cout
+                        << "  Phase averages (ms/step): prediction="
+                        << std::setprecision(5) << result.phase_timings.prediction_ms
+                        << ", contacts=" << result.phase_timings.contacts_ms
+                        << ", distance=" << result.phase_timings.distance_constraints_ms
+                        << ", surface-volume="
+                        << result.phase_timings.surface_volume_constraints_ms
+                        << ", velocity-update="
+                        << result.phase_timings.velocity_update_ms << '\n';
+                }
             }
         }
 
