@@ -32,7 +32,7 @@ Counting         : OVERALL counts only same-dt and calibrated-matched (without t
                    XPBD's public API cannot set initial node positions, so the cloth must start vertical on its edge (unstable equilibrium); XPBD keeps it perfectly upright while Bullet tips over, so the contact phase measures the tipping, not accuracy.
                    soft_ball contact phase (no pressure, all modes) = NOT COMPARABLE (excluded;
                    free fall still counted): Without pressure the hollow ball collapses on the ground; the shape of the collapse is set by the contact model (Bullet's soft SDF contact lets nodes sink up to 0.175 m below the ground, XPBD's hard contact never goes below y = 0), so the vertex error measures the collapse, not accuracy.
-                   'with pressure' cases: both phases EXCLUDED (values kept, not judged): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors.
+                   'with pressure' cases: both phases EXCLUDED (values kept, not judged): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors. Exception: soft_cube with pressure in the calibrated and calibrated-matched modes, where XPBD uses the scene's volume constraint instead of pressure (different volume model).
                    'borderline' = FAIL with criterion max within 10 % above the threshold.
 Contact margin   : Bullet 0.05 m for all bodies; XPBD 0.05 m, except soft_cube = 2 x 0.05 = 0.10 m
                    (Bullet's soft contact rests the box at ~2 x margin, XPBD at 1 x margin)
@@ -53,7 +53,8 @@ CONCLUSIONS
   - NOT COMPARABLE, soft_ball contact without pressure (max criterion): same-dt contact 1.98e-01, calibrated contact 2.74e-01, calibrated-matched contact 2.11e-01
       reason: the hollow ball collapses; the collapse shape is set by the contact model (Bullet sinks below the ground, XPBD does not).
   - EXCLUDED, soft_cube with pressure (max criterion): same-dt free-fall 6.75e-03, same-dt contact 4.18e-02, calibrated free-fall 8.12e-04, calibrated contact 3.49e-02, calibrated-matched free-fall 1.29e-03, calibrated-matched contact 6.02e-02
-      reason: pressure force identical to Bullet's kPR (see Pressure verification); the difference is the link response to inflation and the hull triangulation.
+      reason: same-dt: pressure force identical to Bullet's kPR (see Pressure verification); the difference is the link response to inflation and the hull triangulation.
+              calibrated / calibrated-matched: XPBD uses the scene's volume constraint instead of pressure (different volume model) plus the hull triangulation.
   - EXCLUDED, soft_ball with pressure (max criterion): same-dt free-fall 1.56e-02, same-dt contact 1.36e-01, calibrated free-fall 7.05e-02, calibrated contact 2.76e-01, calibrated-matched free-fall 1.95e-02, calibrated-matched contact 2.01e-01
       reason: pressure force identical to Bullet's kPR (see Pressure verification); the difference is the link response to inflation.
   - Informational, calibrated (scene as-is): 2 of 3 pass, not counted. FAIL: soft_ball free-fall 6.86e-02
@@ -1037,7 +1038,7 @@ Per-frame log (every 10 frames; phase F = free fall, C = contact; rel = / Bullet
 
 Parameters that could not be matched exactly:
   - box triangulation: Bullet's convex hull and XPBD's cube choose different face diagonals on some faces (see 'triangle-edge mismatch'), so their 18 links and node masses differ
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: the pressure force itself matches Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube); the free-fall difference comes from the link response to inflation (the kLST mapping is exact only for an isolated link) and, for soft_cube, from the hull triangulation - not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
@@ -1073,7 +1074,7 @@ Summary:
   Phase free-fall : frames 1..42 (42 samples)   RESULT: EXCLUDED   first frame over threshold: none
     criterion: relative RMS vertex error < 1e-03 on every frame
     criterion value: max 8.120e-04 at frame 42, mean 3.669e-04, final 8.120e-04
-    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors.
+    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): In this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) while Bullet uses its kPR pressure force, so the two engines use different volume models; together with the different hull triangulation this is a known model difference. (The pressure-force verification applies only to the modes where XPBD uses its kPR-style pressure).
     metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
     -----------------------+-------------------------------------+------------------------------------
     RMS vertex error       |  1.590e-03   3.519e-03   3.519e-03 |  3.669e-04   8.120e-04   8.120e-04
@@ -1085,7 +1086,7 @@ Summary:
   Phase contact   : frames 43..300 (258 samples)   RESULT: EXCLUDED   first frame over threshold: none
     criterion: relative RMS vertex error < 1e-01 on every frame
     criterion value: max 3.492e-02 at frame 62, mean 2.610e-02, final 2.505e-02
-    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors.
+    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): In this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) while Bullet uses its kPR pressure force, so the two engines use different volume models; together with the different hull triangulation this is a known model difference. (The pressure-force verification applies only to the modes where XPBD uses its kPR-style pressure).
     metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
     -----------------------+-------------------------------------+------------------------------------
     RMS vertex error       |  1.162e-01   1.581e-01   1.120e-01 |  2.610e-02   3.492e-02   2.505e-02
@@ -1134,7 +1135,7 @@ Parameters that could not be matched exactly:
   - calibrated box: XPBD constraint damping beta=5 and edge compliance 1.4e-3 are tuned scene values, not 1:1 mappings
   - box triangulation: Bullet's convex hull and XPBD's cube choose different face diagonals on some faces (see 'triangle-edge mismatch'), so their 18 links and node masses differ
   - ground friction: Bullet 0.8, XPBD 0.40 (calibrated scene value)
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: in this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) instead of a kPR-style pressure force, so the pressure-force verification does not apply here - different model, not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
@@ -1173,7 +1174,7 @@ Summary:
   Phase free-fall : frames 1..42 (42 samples)   RESULT: EXCLUDED   first frame over threshold: 4 (t=0.067 s) (RMS vertex error)
     criterion: relative RMS vertex error < 1e-03 on every frame
     criterion value: max 1.286e-03 at frame 6, mean 9.139e-04, final 1.192e-03
-    EXCLUDED (not judged, excluded from the overall result; criterion value over threshold): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors.
+    EXCLUDED (not judged, excluded from the overall result; criterion value over threshold): In this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) while Bullet uses its kPR pressure force, so the two engines use different volume models; together with the different hull triangulation this is a known model difference. (The pressure-force verification applies only to the modes where XPBD uses its kPR-style pressure).
     metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
     -----------------------+-------------------------------------+------------------------------------
     RMS vertex error       |  3.968e-03   5.589e-03   5.174e-03 |  9.139e-04   1.286e-03   1.192e-03
@@ -1185,7 +1186,7 @@ Summary:
   Phase contact   : frames 43..300 (258 samples)   RESULT: EXCLUDED   first frame over threshold: none
     criterion: relative RMS vertex error < 1e-01 on every frame
     criterion value: max 6.021e-02 at frame 70, mean 4.304e-02, final 4.066e-02
-    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): Pressure force verified identical to Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube). With links off, soft_ball free fall with pressure matches to 1.2e-7. The remaining difference comes from the link response to inflation (XPBD compliance vs Bullet kLST per iteration; the kLST mapping is exact only for an isolated link) and, for soft_cube, from the different hull triangulation. These are known model differences, not pressure errors.
+    EXCLUDED (not judged, excluded from the overall result; criterion value within threshold): In this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) while Bullet uses its kPR pressure force, so the two engines use different volume models; together with the different hull triangulation this is a known model difference. (The pressure-force verification applies only to the modes where XPBD uses its kPR-style pressure).
     metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
     -----------------------+-------------------------------------+------------------------------------
     RMS vertex error       |  1.997e-01   2.925e-01   1.872e-01 |  4.304e-02   6.021e-02   4.066e-02
@@ -1233,7 +1234,7 @@ Parameters that could not be matched exactly:
   - calibrated box with pressure: Bullet kPR=12 force vs the scene's XPBD volume constraint (compliance 1e-6), not the same model
   - calibrated box: XPBD constraint damping beta=5 and edge compliance 1.4e-3 are tuned scene values, not 1:1 mappings
   - box triangulation: Bullet's convex hull and XPBD's cube choose different face diagonals on some faces (see 'triangle-edge mismatch'), so their 18 links and node masses differ
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: in this mode XPBD uses the calibrated scene's volume constraint (pressure 0, volume compliance 1e-6) instead of a kPR-style pressure force, so the pressure-force verification does not apply here - different model, not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
@@ -1328,7 +1329,7 @@ Per-frame log (every 10 frames; phase F = free fall, C = contact; rel = / Bullet
 
 Parameters that could not be matched exactly:
   - ball bending links: Bullet generateBendingConstraints(2) vs XPBD graph-distance-2 links; Bullet's link count is not compared
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: the pressure force itself matches Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube); the free-fall difference comes from the link response to inflation (the kLST mapping is exact only for an isolated link) and, for soft_cube, from the hull triangulation - not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
@@ -1423,7 +1424,7 @@ Parameters that could not be matched exactly:
   - calibrated ball: XPBD damping 0.005 per 1/60 s (fitted to Bullet's bounce height), Bullet kDP = 0.001 per frame
   - ball bending links: Bullet generateBendingConstraints(2) vs XPBD graph-distance-2 links; Bullet's link count is not compared
   - ground friction: Bullet 0.8, XPBD 0.40 (calibrated scene value)
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: the pressure force itself matches Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube); the free-fall difference comes from the link response to inflation (the kLST mapping is exact only for an isolated link) and, for soft_cube, from the hull triangulation - not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
@@ -1519,7 +1520,7 @@ Per-frame log (every 10 frames; phase F = free fall, C = contact; rel = / Bullet
 
 Parameters that could not be matched exactly:
   - ball bending links: Bullet generateBendingConstraints(2) vs XPBD graph-distance-2 links; Bullet's link count is not compared
-  - pressure: the diagnostic (--diagnostic) shows the engines respond differently to the same kPR pressure force from frame 1 - known model difference, not counted in the overall result
+  - pressure: the pressure force itself matches Bullet's kPR (--diagnostic: per-node force difference 3.1e-6 relative for soft_ball, total force equal for soft_cube); the free-fall difference comes from the link response to inflation (the kLST mapping is exact only for an isolated link) and, for soft_cube, from the hull triangulation - not counted in the overall result
   - Bullet m_kAST / m_kVST: no effect in Bullet 3.25 (serialized only), no XPBD equivalent
   - Bullet viterations / diterations: the default 'Positions' solver preset has empty velocity/drift sequences (btSoftBody::setSolver), so they have no effect; no XPBD equivalent needed
   - Bullet kKHR / kCHR / kSHR (soft contact hardness 0.8 / 1.0): XPBD uses hard contacts (contact_compliance 0)
