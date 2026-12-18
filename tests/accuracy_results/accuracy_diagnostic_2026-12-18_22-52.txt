@@ -1,0 +1,259 @@
+FREE-FALL DIAGNOSTIC: XPBD vs Bullet3, same-dt mode (1 substep x 4 iterations)
+Date/time : 2026-12-18 22:52:16
+Threshold : EPSILON_FREEFALL = 1.0e-03 on the relative RMS vertex error
+Steps     : 300 frames of 1/60 s; only the FREE-FALL phase is evaluated
+Bullet bodies use the adapter's exact code (only kDP / kPR changed).
+Pressure off: Bullet kPR = 0; XPBD pressure = 0 and volume constraint off.
+XPBD node masses are reconstructed with XPBD's assignMassFromFaces rule from XPBD's own mesh and
+checked against softBodyGetMeanInverseMass from the DLL.
+
+  soft_cube node masses [kg] (8 nodes):
+    Bullet (read from btSoftBody) : min 0.333333  max 0.666667  sum 4.000000
+    XPBD   (reconstructed)        : min 0.444444  max 0.666667  sum 4.000000
+    XPBD mean 1/m: DLL 2.062500, reconstructed 2.062500
+
+soft_cube / pressure on (old default)
+  Bullet: adapter softBodyCreateCube code, kDP=0.001 kPR=12, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=0.002807 bending_compliance=0.002807 pressure=12 volume=0(compliance 0) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 4, contact frame Bullet 43 / XPBD 43
+  Phase free-fall : frames 1..42 (42 samples)   RESULT: FAIL   first frame over threshold: 3 (t=0.050 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 6.746e-03 at frame 13, mean 4.482e-03, final 5.518e-03
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.969e-02   2.982e-02   2.429e-02 |  4.482e-03   6.746e-03   5.518e-03
+    max vertex error       |  2.462e-02   3.764e-02   3.094e-02 |  5.605e-03   8.522e-03   7.029e-03
+    center-of-mass diff    |  2.219e-03   6.509e-03   6.509e-03 |  5.055e-04   1.479e-03   1.479e-03
+    bbox corner diff       |  1.223e-02   2.055e-02   2.055e-02 |  2.785e-03   4.669e-03   4.669e-03
+    bbox size diff         |  1.921e-02   3.355e-02   2.614e-02 |  4.377e-03   7.614e-03   5.937e-03
+    height (top) diff      |  4.680e-03   9.282e-03   4.975e-03 |  1.067e-03   2.124e-03   1.130e-03
+
+soft_cube / pressure on, XPBD from frame 2
+  Bullet: adapter softBodyCreateCube code, kDP=0.001 kPR=12, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=0.002807 bending_compliance=0.002807 pressure=12 volume=0(compliance 0) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  XPBD pressure 0 in frame 1, kPR from frame 2 (Bullet's step 1 has zero node normals)
+  triangle-edge mismatch: 4, contact frame Bullet 43 / XPBD 43
+  Phase free-fall : frames 1..42 (42 samples)   RESULT: FAIL   first frame over threshold: 4 (t=0.067 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 6.858e-03 at frame 13, mean 4.405e-03, final 5.526e-03
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.936e-02   3.032e-02   2.433e-02 |  4.405e-03   6.858e-03   5.526e-03
+    max vertex error       |  2.405e-02   3.839e-02   3.093e-02 |  5.473e-03   8.689e-03   7.026e-03
+    center-of-mass diff    |  2.219e-03   6.509e-03   6.509e-03 |  5.055e-04   1.479e-03   1.479e-03
+    bbox corner diff       |  1.057e-02   2.021e-02   2.021e-02 |  2.405e-03   4.591e-03   4.591e-03
+    bbox size diff         |  1.581e-02   2.828e-02   2.536e-02 |  3.601e-03   6.418e-03   5.761e-03
+    height (top) diff      |  3.621e-03   8.858e-03   4.740e-03 |  8.255e-04   2.027e-03   1.077e-03
+
+soft_cube / links off, XPBD p. from frame 2
+  Bullet: adapter softBodyCreateCube code, kDP=0 kPR=12, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=1e+12 bending_compliance=1e+12 pressure=12 volume=0(compliance 0) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  XPBD pressure 0 in frame 1, kPR from frame 2 (Bullet's step 1 has zero node normals)
+  triangle-edge mismatch: 4, contact frame Bullet 33 / XPBD 33
+  Phase free-fall : frames 1..32 (32 samples)   RESULT: FAIL   first frame over threshold: 4 (t=0.067 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 5.980e-02 at frame 32, mean 2.669e-02, final 5.980e-02
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.667e-01   4.501e-01   4.501e-01 |  2.669e-02   5.980e-02   5.980e-02
+    max vertex error       |  2.288e-01   6.200e-01   6.200e-01 |  3.664e-02   8.238e-02   8.238e-02
+    center-of-mass diff    |  2.840e-03   6.638e-03   6.638e-03 |  4.619e-04   8.820e-04   8.820e-04
+    bbox corner diff       |  3.453e-02   9.215e-02   9.215e-02 |  5.539e-03   1.224e-02   1.224e-02
+    bbox size diff         |  6.348e-02   1.736e-01   1.736e-01 |  1.015e-02   2.306e-02   2.306e-02
+    height (top) diff      |  2.162e-02   5.962e-02   5.962e-02 |  3.454e-03   7.921e-03   7.921e-03
+
+soft_cube / links off + pressure off
+  Bullet: adapter softBodyCreateCube code, kDP=0 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=1e+12 bending_compliance=1e+12 pressure=0 volume=0(compliance 0) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 4, contact frame Bullet 43 / XPBD 43
+  Phase free-fall : frames 1..42 (42 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.741e-07 at frame 11, mean 1.071e-07, final 1.231e-07
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  4.638e-07   7.539e-07   5.331e-07 |  1.071e-07   1.741e-07   1.231e-07
+    max vertex error       |  6.216e-07   9.537e-07   7.153e-07 |  1.436e-07   2.202e-07   1.652e-07
+    center-of-mass diff    |  3.928e-07   7.153e-07   4.768e-07 |  9.070e-08   1.652e-07   1.101e-07
+    bbox corner diff       |  6.216e-07   9.537e-07   7.153e-07 |  1.436e-07   2.202e-07   1.652e-07
+    bbox size diff         |  4.577e-07   8.345e-07   4.768e-07 |  1.057e-07   1.927e-07   1.101e-07
+    height (top) diff      |  6.188e-07   9.537e-07   7.153e-07 |  1.429e-07   2.202e-07   1.652e-07
+
+soft_cube / damping = 0
+  Bullet: adapter softBodyCreateCube code, kDP=0 kPR=12, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=0.002807 bending_compliance=0.002807 pressure=12 volume=0(compliance 0) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 4, contact frame Bullet 42 / XPBD 42
+  Phase free-fall : frames 1..41 (41 samples)   RESULT: FAIL   first frame over threshold: 3 (t=0.050 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 6.763e-03 at frame 13, mean 4.463e-03, final 5.554e-03
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.961e-02   2.989e-02   2.445e-02 |  4.463e-03   6.763e-03   5.554e-03
+    max vertex error       |  2.452e-02   3.772e-02   3.103e-02 |  5.580e-03   8.541e-03   7.047e-03
+    center-of-mass diff    |  2.141e-03   6.288e-03   6.288e-03 |  4.879e-04   1.428e-03   1.428e-03
+    bbox corner diff       |  1.211e-02   2.040e-02   2.040e-02 |  2.758e-03   4.632e-03   4.632e-03
+    bbox size diff         |  1.916e-02   3.379e-02   2.610e-02 |  4.366e-03   7.667e-03   5.927e-03
+    height (top) diff      |  4.700e-03   9.378e-03   4.907e-03 |  1.072e-03   2.146e-03   1.114e-03
+
+soft_cube / pressure/volume off
+  Bullet: adapter softBodyCreateCube code, kDP=0.001 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=0.002807 bending_compliance=0.002807 pressure=0 volume=0(compliance 0) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 4, contact frame Bullet 43 / XPBD 43
+  Phase free-fall : frames 1..42 (42 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 7.276e-06 at frame 42, mean 2.784e-06, final 7.276e-06
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.205e-05   3.151e-05   3.151e-05 |  2.784e-06   7.276e-06   7.276e-06
+    max vertex error       |  1.648e-05   4.455e-05   4.455e-05 |  3.806e-06   1.029e-05   1.029e-05
+    center-of-mass diff    |  9.719e-06   2.614e-05   2.614e-05 |  2.244e-06   6.036e-06   6.036e-06
+    bbox corner diff       |  1.627e-05   4.577e-05   4.577e-05 |  3.756e-06   1.057e-05   1.057e-05
+    bbox size diff         |  1.863e-05   4.891e-05   4.891e-05 |  4.303e-06   1.130e-05   1.130e-05
+    height (top) diff      |  1.924e-06   7.153e-06   7.153e-06 |  4.444e-07   1.652e-06   1.652e-06
+
+soft_cube / damping = 0 + pressure off
+  Bullet: adapter softBodyCreateCube code, kDP=0 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=4 edge_compliance=0.002807 bending_compliance=0.002807 pressure=0 volume=0(compliance 0) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 4, contact frame Bullet 43 / XPBD 43
+  Phase free-fall : frames 1..42 (42 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.921e-05 at frame 42, mean 7.602e-06, final 1.921e-05
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  3.292e-05   8.319e-05   8.319e-05 |  7.602e-06   1.921e-05   1.921e-05
+    max vertex error       |  4.450e-05   1.182e-04   1.182e-04 |  1.028e-05   2.731e-05   2.731e-05
+    center-of-mass diff    |  2.536e-05   6.729e-05   6.729e-05 |  5.857e-06   1.554e-05   1.554e-05
+    bbox corner diff       |  4.435e-05   1.191e-04   1.191e-04 |  1.024e-05   2.750e-05   2.750e-05
+    bbox size diff         |  4.702e-05   1.083e-04   1.083e-04 |  1.086e-05   2.502e-05   2.502e-05
+    height (top) diff      |  8.038e-06   3.171e-05   3.171e-05 |  1.856e-06   7.323e-06   7.323e-06
+
+  soft_ball node masses [kg] (259 nodes):
+    Bullet (read from btSoftBody) : min 0.000677  max 0.003478  sum 0.600000
+    XPBD   (reconstructed)        : min 0.000677  max 0.003478  sum 0.600000
+    XPBD mean 1/m: DLL 448.203522, reconstructed 448.203537
+
+soft_ball / pressure on (old default)
+  Bullet: adapter softBodyCreateSphere code, kDP=0.001 kPR=35, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=0.4575 bending_compliance=0.4575 pressure=35 volume=0(compliance 1e-06) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=1 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 0, contact frame Bullet 63 / XPBD 63
+  Phase free-fall : frames 1..62 (62 samples)   RESULT: FAIL   first frame over threshold: 1 (t=0.017 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.564e-02 at frame 62, mean 6.596e-03, final 1.564e-02
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  4.189e-02   9.940e-02   9.940e-02 |  6.596e-03   1.564e-02   1.564e-02
+    max vertex error       |  6.508e-02   1.282e-01   1.282e-01 |  1.024e-02   2.017e-02   2.017e-02
+    center-of-mass diff    |  1.026e-02   3.076e-02   3.076e-02 |  1.614e-03   4.838e-03   4.838e-03
+    bbox corner diff       |  4.035e-02   6.503e-02   3.186e-02 |  6.352e-03   1.011e-02   5.011e-03
+    bbox size diff         |  5.472e-02   9.641e-02   5.017e-02 |  8.622e-03   1.572e-02   7.892e-03
+    height (top) diff      |  1.036e-02   3.031e-02   1.338e-02 |  1.635e-03   4.942e-03   2.104e-03
+
+soft_ball / pressure on, XPBD from frame 2
+  Bullet: adapter softBodyCreateSphere code, kDP=0.001 kPR=35, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=0.4575 bending_compliance=0.4575 pressure=35 volume=0(compliance 1e-06) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=1 constraint_damping=0 shape_damping=0
+  XPBD pressure 0 in frame 1, kPR from frame 2 (Bullet's step 1 has zero node normals)
+  triangle-edge mismatch: 0, contact frame Bullet 63 / XPBD 63
+  Phase free-fall : frames 1..62 (62 samples)   RESULT: FAIL   first frame over threshold: 4 (t=0.067 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.525e-02 at frame 62, mean 5.964e-03, final 1.525e-02
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  3.791e-02   9.695e-02   9.695e-02 |  5.964e-03   1.525e-02   1.525e-02
+    max vertex error       |  6.016e-02   1.243e-01   1.243e-01 |  9.460e-03   1.956e-02   1.956e-02
+    center-of-mass diff    |  1.016e-02   3.060e-02   3.060e-02 |  1.599e-03   4.813e-03   4.813e-03
+    bbox corner diff       |  3.417e-02   5.753e-02   2.961e-02 |  5.373e-03   8.951e-03   4.657e-03
+    bbox size diff         |  4.346e-02   5.524e-02   4.733e-02 |  6.834e-03   8.701e-03   7.446e-03
+    height (top) diff      |  7.629e-03   1.526e-02   1.221e-02 |  1.199e-03   2.400e-03   1.920e-03
+
+soft_ball / links off, XPBD p. from frame 2
+  Bullet: adapter softBodyCreateSphere code, kDP=0 kPR=35, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=1e+12 bending_compliance=1e+12 pressure=35 volume=0(compliance 1e-06) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  XPBD pressure 0 in frame 1, kPR from frame 2 (Bullet's step 1 has zero node normals)
+  triangle-edge mismatch: 0, contact frame Bullet 24 / XPBD 24
+  Phase free-fall : frames 1..23 (23 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.162e-07 at frame 22, mean 1.086e-07, final 1.161e-07
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.342e-06   2.416e-06   2.416e-06 |  1.086e-07   1.162e-07   1.161e-07
+    max vertex error       |  3.902e-06   6.837e-06   6.402e-06 |  3.184e-07   4.296e-07   3.077e-07
+    center-of-mass diff    |  3.596e-07   6.206e-07   6.206e-07 |  3.050e-08   4.013e-08   2.983e-08
+    bbox corner diff       |  1.353e-06   1.980e-06   1.907e-06 |  1.166e-07   2.367e-07   9.167e-08
+    bbox size diff         |  1.392e-06   2.240e-06   2.237e-06 |  1.209e-07   2.367e-07   1.075e-07
+    height (top) diff      |  1.285e-06   1.907e-06   1.907e-06 |  1.080e-07   2.349e-07   9.167e-08
+
+soft_ball / links off + pressure off
+  Bullet: adapter softBodyCreateSphere code, kDP=0 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=1e+12 bending_compliance=1e+12 pressure=0 volume=0(compliance 1e-06) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=0 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 0, contact frame Bullet 63 / XPBD 63
+  Phase free-fall : frames 1..62 (62 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 3.067e-07 at frame 62, mean 1.365e-07, final 3.067e-07
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  8.265e-07   1.857e-06   1.857e-06 |  1.365e-07   3.067e-07   3.067e-07
+    max vertex error       |  2.086e-06   3.340e-06   3.340e-06 |  3.446e-07   5.518e-07   5.518e-07
+    center-of-mass diff    |  5.974e-07   1.782e-06   1.782e-06 |  9.869e-08   2.944e-07   2.944e-07
+    bbox corner diff       |  1.154e-06   2.390e-06   2.390e-06 |  1.907e-07   3.949e-07   3.949e-07
+    bbox size diff         |  5.513e-07   1.455e-06   3.781e-07 |  9.108e-08   2.404e-07   6.247e-08
+    height (top) diff      |  1.138e-06   2.384e-06   2.384e-06 |  1.881e-07   3.939e-07   3.939e-07
+
+soft_ball / damping = 0
+  Bullet: adapter softBodyCreateSphere code, kDP=0 kPR=35, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=0.4575 bending_compliance=0.4575 pressure=35 volume=0(compliance 1e-06) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=1 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 0, contact frame Bullet 62 / XPBD 62
+  Phase free-fall : frames 1..61 (61 samples)   RESULT: FAIL   first frame over threshold: 1 (t=0.017 s) (RMS vertex error)
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.548e-02 at frame 61, mean 6.524e-03, final 1.548e-02
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  4.144e-02   9.841e-02   9.841e-02 |  6.524e-03   1.548e-02   1.548e-02
+    max vertex error       |  6.466e-02   1.272e-01   1.272e-01 |  1.017e-02   2.000e-02   2.000e-02
+    center-of-mass diff    |  1.007e-02   3.033e-02   3.033e-02 |  1.584e-03   4.771e-03   4.771e-03
+    bbox corner diff       |  4.057e-02   6.510e-02   3.137e-02 |  6.387e-03   1.012e-02   4.934e-03
+    bbox size diff         |  5.505e-02   9.646e-02   4.976e-02 |  8.673e-03   1.573e-02   7.826e-03
+    height (top) diff      |  1.035e-02   3.032e-02   1.346e-02 |  1.634e-03   4.945e-03   2.118e-03
+
+soft_ball / pressure/volume off
+  Bullet: adapter softBodyCreateSphere code, kDP=0.001 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=0.4575 bending_compliance=0.4575 pressure=0 volume=0(compliance 1e-06) damping=0.001/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=1 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 0, contact frame Bullet 63 / XPBD 63
+  Phase free-fall : frames 1..62 (62 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 1.014e-05 at frame 62, mean 3.698e-06, final 1.014e-05
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  2.238e-05   6.136e-05   6.136e-05 |  3.698e-06   1.014e-05   1.014e-05
+    max vertex error       |  3.814e-05   9.473e-05   9.177e-05 |  6.301e-06   1.565e-05   1.516e-05
+    center-of-mass diff    |  2.154e-05   6.061e-05   6.061e-05 |  3.559e-06   1.001e-05   1.001e-05
+    bbox corner diff       |  2.038e-05   4.772e-05   4.772e-05 |  3.367e-06   7.884e-06   7.884e-06
+    bbox size diff         |  1.304e-05   3.117e-05   2.701e-05 |  2.154e-06   5.149e-06   4.462e-06
+    height (top) diff      |  9.952e-06   2.813e-05   2.813e-05 |  1.644e-06   4.648e-06   4.648e-06
+
+soft_ball / damping = 0 + pressure off
+  Bullet: adapter softBodyCreateSphere code, kDP=0 kPR=0, 1 step per frame
+  XPBD: same-dt (1 substep x 4 iterations), mass=0.6 edge_compliance=0.4575 bending_compliance=0.4575 pressure=0 volume=0(compliance 1e-06) damping=0/substep friction=1 restitution=0 margin=0.05 contact_compliance=0 iterations=4 bending=1 constraint_damping=0 shape_damping=0
+  triangle-edge mismatch: 0, contact frame Bullet 63 / XPBD 63
+  Phase free-fall : frames 1..62 (62 samples)   RESULT: PASS   first frame over threshold: none
+    criterion: relative RMS vertex error < 1e-03 on every frame
+    criterion value: max 3.961e-05 at frame 62, mean 1.885e-05, final 3.961e-05
+    metric                 |   abs mean     abs max   abs final |   rel mean     rel max   rel final
+    -----------------------+-------------------------------------+------------------------------------
+    RMS vertex error       |  1.141e-04   2.397e-04   2.397e-04 |  1.885e-05   3.961e-05   3.961e-05
+    max vertex error       |  1.674e-04   3.737e-04   3.331e-04 |  2.766e-05   6.174e-05   5.503e-05
+    center-of-mass diff    |  1.106e-04   2.379e-04   2.379e-04 |  1.827e-05   3.930e-05   3.930e-05
+    bbox corner diff       |  1.433e-04   3.649e-04   3.296e-04 |  2.367e-05   6.028e-05   5.446e-05
+    bbox size diff         |  6.244e-05   1.518e-04   5.497e-05 |  1.032e-05   2.507e-05   9.081e-06
+    height (top) diff      |  1.331e-04   3.648e-04   3.295e-04 |  2.199e-05   6.027e-05   5.444e-05
+
+Pressure force check (links off, damping 0, h = 0.050 s; Bullet step 2 vs XPBD step 1,
+same geometry because Bullet's step 1 has zero node normals = pure gravity translation):
+  soft_ball nodes 259  max|a_B| 151.9 m/s^2  max|F_B| 0.3018 N
+            acceleration diff: max 4.200e-04 (rel 2.766e-06 of max|a_B|), RMS rel 1.533e-06
+            force diff       : max 9.265e-07 (rel 3.069e-06 of max|F_B|), worst single node rel 3.938e-06
+            sum|F|: Bullet 60.9876 N, XPBD 60.9875 N; node mass diff max 2.034e-06 (rel)
+            Bullet step 1 |v1 - g h| max 1.192e-08 m/s (0 = no pressure in Bullet's first step)
+  soft_cube nodes 8  max|a_B| 14.4 m/s^2  max|F_B| 4.8 N
+            acceleration diff: max 5.545e+00 (rel 3.851e-01 of max|a_B|), RMS rel 3.831e-01
+            force diff       : max 1.623e+00 (rel 3.382e-01 of max|F_B|), worst single node rel 3.382e-01
+            sum|F|: Bullet 38.4 N, XPBD 38.4 N; node mass diff max 5.000e-01 (rel)
+            Bullet step 1 |v1 - g h| max 1.192e-08 m/s (0 = no pressure in Bullet's first step)
